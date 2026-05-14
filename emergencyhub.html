@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>SkillHub Platform</title>
+
+<style>
+body { font-family: Arial; margin: 0; background: #eef2f3; }
+
+header {
+    background: #34495e;
+    color: white;
+    text-align: center;
+    padding: 15px;
+}
+
+.container { padding: 20px; text-align: center; }
+
+input, textarea, select {
+    width: 80%;
+    padding: 10px;
+    margin: 8px;
+    border-radius: 5px;
+    border: 1px solid #ccc;
+}
+
+button {
+    padding: 10px 20px;
+    background: #27ae60;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+}
+button:hover { background: #219150; }
+
+.section {
+    background: white;
+    margin: 20px auto;
+    padding: 15px;
+    width: 80%;
+    border-radius: 10px;
+    box-shadow: 0 0 10px rgba(0,0,0,0.2);
+}
+
+.cards {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 15px;
+    justify-content: center;
+}
+
+.card {
+    background: #fff;
+    padding: 15px;
+    width: 250px;
+    border-radius: 10px;
+    box-shadow: 0 0 8px rgba(0,0,0,0.2);
+    text-align: left;
+}
+
+.hidden { display: none; }
+
+</style>
+</head>
+
+<body>
+
+<header>
+    💼 SkillHub - Internship & Skill Exchange
+</header>
+
+<div class="container">
+
+<!-- LOGIN -->
+<div id="loginSection" class="section">
+    <h2>Login / Register</h2>
+    <input type="text" id="username" placeholder="Enter Username"><br>
+    <select id="role">
+        <option value="student">Student</option>
+        <option value="recruiter">Recruiter</option>
+    </select><br>
+    <button onclick="login()">Enter</button>
+</div>
+
+<!-- DASHBOARD -->
+<div id="dashboard" class="hidden">
+
+    <!-- PROFILE -->
+    <div class="section">
+        <h2>Create Profile</h2>
+        <input type="text" id="skills" placeholder="Your Skills"><br>
+        <textarea id="bio" placeholder="About you"></textarea><br>
+        <button onclick="saveProfile()">Save Profile</button>
+    </div>
+
+    <!-- INTERNSHIP POST -->
+    <div class="section">
+        <h2>Post Internship</h2>
+        <input type="text" id="jobTitle" placeholder="Job Title"><br>
+        <textarea id="jobDesc" placeholder="Job Description"></textarea><br>
+        <button onclick="postInternship()">Post</button>
+    </div>
+
+    <!-- SEARCH -->
+    <div class="section">
+        <h2>Search Internships</h2>
+        <input type="text" id="searchBox" placeholder="Search by keyword" onkeyup="searchInternships()">
+    </div>
+
+    <!-- INTERNSHIP LIST -->
+    <div class="section">
+        <h2>Available Internships</h2>
+        <div id="internships" class="cards"></div>
+    </div>
+
+</div>
+
+</div>
+
+<script>
+let currentUser = "";
+
+// LOGIN
+function login() {
+    let user = document.getElementById("username").value;
+    if(user === "") {
+        alert("Enter username");
+        return;
+    }
+    currentUser = user;
+
+    document.getElementById("loginSection").classList.add("hidden");
+    document.getElementById("dashboard").classList.remove("hidden");
+
+    loadInternships();
+}
+
+// SAVE PROFILE
+function saveProfile() {
+    let skills = document.getElementById("skills").value;
+    let bio = document.getElementById("bio").value;
+
+    localStorage.setItem(currentUser + "_profile", JSON.stringify({skills, bio}));
+
+    alert("Profile saved!");
+}
+
+// POST INTERNSHIP
+function postInternship() {
+    let title = document.getElementById("jobTitle").value;
+    let desc = document.getElementById("jobDesc").value;
+
+    if(title === "" || desc === "") {
+        alert("Fill all fields");
+        return;
+    }
+
+    let internships = JSON.parse(localStorage.getItem("internships")) || [];
+
+    internships.push({
+        user: currentUser,
+        title: title,
+        desc: desc
+    });
+
+    localStorage.setItem("internships", JSON.stringify(internships));
+
+    loadInternships();
+}
+
+// LOAD INTERNSHIPS
+function loadInternships() {
+    let list = document.getElementById("internships");
+    list.innerHTML = "";
+
+    let internships = JSON.parse(localStorage.getItem("internships")) || [];
+
+    internships.forEach(item => {
+        let card = document.createElement("div");
+        card.className = "card";
+
+        card.innerHTML = `
+            <h3>${item.title}</h3>
+            <p>${item.desc}</p>
+            <p><b>Posted by:</b> ${item.user}</p>
+        `;
+
+        list.appendChild(card);
+    });
+}
+
+// SEARCH
+function searchInternships() {
+    let keyword = document.getElementById("searchBox").value.toLowerCase();
+
+    let cards = document.querySelectorAll(".card");
+
+    cards.forEach(card => {
+        let text = card.innerText.toLowerCase();
+        card.style.display = text.includes(keyword) ? "block" : "none";
+    });
+}
+</script>
+
+</body>
+</html>
